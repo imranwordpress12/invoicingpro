@@ -49,7 +49,6 @@
         <div class="ip-card-header">FBR Credentials</div>
         <div class="ip-card-body">
             <div class="row g-3">
-                <div class="col-md-6"><label class="form-label">Secret Key</label><input name="fbr_secret_key" type="password" class="form-control" placeholder="{{ $company->exists && $company->fbr_secret_key ? '••••••••' : '' }}"></div>
                 <div class="col-md-6"><label class="form-label">Token ID</label><input name="fbr_token_id" class="form-control" value="{{ old('fbr_token_id', $company->fbr_token_id) }}"></div>
                 <div class="col-md-6"><label class="form-label">NTN Number</label><input name="fbr_ntn_number" class="form-control" value="{{ old('fbr_ntn_number', $company->fbr_ntn_number) }}"></div>
                 <div class="col-md-6"><label class="form-label">ID Card</label><input name="fbr_id_card" class="form-control" value="{{ old('fbr_id_card', $company->fbr_id_card) }}"></div>

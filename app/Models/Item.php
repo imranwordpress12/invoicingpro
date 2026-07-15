@@ -10,18 +10,18 @@ class Item extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'company_id', 'item_code', 'name', 'item_type', 'hs_code', 'sale_type',
-        'uom', 'rate', 'purchase_price', 'sale_price', 'status',
+        'company_id', 'item_code', 'name', 'item_type', 'sale_type', 'hs_code',
+        'uom', 'rate', 'purchase_price', 'sale_price', 'stock_quantity',
+        'reorder_level', 'description', 'status',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'rate' => 'decimal:2',
-            'purchase_price' => 'decimal:2',
-            'sale_price' => 'decimal:2',
-        ];
-    }
+    protected $casts = [
+        'rate' => 'decimal:2',
+        'purchase_price' => 'decimal:2',
+        'sale_price' => 'decimal:2',
+        'stock_quantity' => 'integer',
+        'reorder_level' => 'integer',
+    ];
 
     public function company()
     {

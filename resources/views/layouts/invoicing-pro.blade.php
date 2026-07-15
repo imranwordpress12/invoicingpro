@@ -104,7 +104,7 @@
             </a>
             <div class="collapse {{ $settingsOpen ? 'show' : '' }}" id="settingsMenu">
                 <a class="nav-link sub {{ request()->routeIs('company.settings.password') ? 'active' : '' }}" href="{{ route('company.settings.password') }}">Change Password</a>
-                <a class="nav-link sub {{ request()->routeIs('company.account.*') ? 'active' : '' }}" href="{{ route('company.account.billing') }}">Account & Billing</a>
+                {{--<a class="nav-link sub {{ request()->routeIs('company.account.*') ? 'active' : '' }}" href="{{ route('company.account.billing') }}">Account & Billing</a>--}}
             </div>
 
             <a class="nav-link {{ request()->routeIs('company.compliance') ? 'active' : '' }}" href="{{ route('company.compliance') }}">

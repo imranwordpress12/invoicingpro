@@ -17,7 +17,16 @@
         <div class="table-responsive">
             <table class="table ip-table mb-0">
                 <thead>
-                    <tr><th>Item Code</th><th>Item Name</th><th>Item Type</th><th>UoM</th><th>Purchase Price</th><th>Sale Price</th><th>Action</th></tr>
+                    <tr>
+                        <th>Item Code</th>
+                        <th>Item Name</th>
+                        <th>Item Type</th>
+                        <th>UoM</th>
+                        <th>Stock Qty</th>
+                        <th>Reorder</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @forelse($items as $item)
@@ -26,15 +35,16 @@
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->item_type ?? '—' }}</td>
                             <td>{{ $item->uom ?? '—' }}</td>
-                            <td>{{ number_format($item->purchase_price, 2) }}</td>
-                            <td>{{ number_format($item->sale_price, 2) }}</td>
+                            <td>{{ $item->stock_quantity }}</td>
+                            <td>{{ $item->reorder_level }}</td>
+                            <td>{{ ucfirst($item->status) }}</td>
                             <td>
                                 <a href="{{ route('company.items.edit', $item) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                                 <form action="{{ route('company.items.destroy', $item) }}" method="POST" class="d-inline">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" data-confirm>Delete</button></form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center text-muted py-4">There are no records to display</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">There are no records to display</td></tr>
                     @endforelse
                 </tbody>
             </table>

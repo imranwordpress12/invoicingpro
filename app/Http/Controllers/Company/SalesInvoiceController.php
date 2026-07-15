@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Company;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Item;
+use App\Models\SaleType;
+use App\Models\HsCode;
 use App\Models\SalesInvoice;
 use App\Models\SalesInvoiceItem;
+use App\Services\FbrInvoiceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -50,6 +53,8 @@ class SalesInvoiceController extends Controller
 
     public function create()
     {
+        $saleTypes = SaleType::all();
+        $hsCodes = HsCode::all();
         $company = auth('company')->user();
         $customers = $company->customers()->active()->orderBy('business_name')->get();
         $items = $company->items()->active()->orderBy('name')->get();
@@ -59,7 +64,7 @@ class SalesInvoiceController extends Controller
             ['label' => 'Create Single Invoice'],
         ];
 
-        return view('company.invoices.create', compact('customers', 'items', 'breadcrumbs'));
+        return view('company.invoices.create', compact('customers', 'items', 'breadcrumbs' , 'saleTypes', 'hsCodes'));
     }
 
     public function store(Request $request)
@@ -86,15 +91,15 @@ class SalesInvoiceController extends Controller
         return DB::transaction(function () use ($company, $header, $request) {
             $invoice = $company->salesInvoices()->create([
                 'invoice_reference_no' => $header['invoice_reference_no'] ?? 'REF-' . strtoupper(Str::random(8)),
-                'invoice_type' => $header['invoice_type'],
+                'invoice_type' => $header['invoice_type'] ?? 'sale',
                 'invoice_date' => $header['invoice_date'],
                 'status' => $header['action'] === 'submit' ? 'submitted' : 'draft',
-                'buyer_ntn_cnic' => $header['buyer_ntn_cnic'],
+                'buyer_ntn_cnic' => $header['buyer_ntn_cnic'] ?? null,
                 'buyer_business_name' => $header['buyer_business_name'],
-                'buyer_address' => $header['buyer_address'],
-                'buyer_registration_type' => $header['buyer_registration_type'],
-                'buyer_province' => $header['buyer_province'],
-                'buyer_strn' => $header['buyer_strn'],
+                'buyer_address' => $header['buyer_address'] ?? null,
+                'buyer_registration_type' => $header['buyer_registration_type'] ?? null,
+                'buyer_province' => $header['buyer_province'] ?? null,
+                'buyer_strn' => $header['buyer_strn'] ?? null,
                 'submitted_at' => $header['action'] === 'submit' ? now() : null,
             ]);
 
@@ -105,15 +110,21 @@ class SalesInvoiceController extends Controller
 
             $invoice->recalculateTotals();
 
+            // If action is submit, call FBR API
             if ($header['action'] === 'submit') {
-                $invoice->update([
-                    'status' => 'successful',
-                    'fbr_invoice_number' => 'FBR-' . now()->format('Ymd') . '-' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
-                ]);
+                $fbrService = new FbrInvoiceService();
+                $fbrResult = $fbrService->submitInvoice($invoice, $company->fbr_token_id);
+
+                if (!$fbrResult['success']) {
+                    // If FBR API fails, set error message in session and redirect
+                    return redirect()->route('company.invoices.drafts')
+                        ->with('error', $fbrResult['message'])
+                        ->with('error_details', json_encode($fbrResult['data'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+                }
             }
 
             $route = $header['action'] === 'draft' ? 'company.invoices.drafts' : 'company.invoices.submitted';
-            $message = $header['action'] === 'draft' ? 'Invoice saved as draft.' : 'Invoice submitted successfully.';
+            $message = $header['action'] === 'draft' ? 'Invoice saved as draft.' : 'Invoice submitted successfully to FBR.';
 
             return redirect()->route($route)->with('success', $message);
         });

@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             CompanySeeder::class,
             SettingsSeeder::class,
+            SaleTypeSeeder::class,
+            HsCodeSeeder::class,
         ]);
     }
 }

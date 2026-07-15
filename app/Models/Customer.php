@@ -14,6 +14,10 @@ class Customer extends Model
         'ntn_cnic', 'strn', 'registration_type', 'province', 'address', 'status',
     ];
 
+    protected $casts = [
+        'status' => 'string',
+    ];
+
     public function company()
     {
         return $this->belongsTo(Company::class);

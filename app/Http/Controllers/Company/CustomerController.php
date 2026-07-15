@@ -63,14 +63,14 @@ class CustomerController extends Controller
     {
         return $request->validate([
             'business_name' => ['required', 'string', 'max:255'],
-            'contact_person' => ['nullable', 'string'],
-            'email' => ['nullable', 'email'],
-            'phone' => ['nullable', 'string'],
-            'ntn_cnic' => ['nullable', 'string'],
-            'strn' => ['nullable', 'string'],
-            'registration_type' => ['nullable', 'string'],
-            'province' => ['nullable', 'string'],
-            'address' => ['nullable', 'string'],
+            'contact_person' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:255'],
+            'ntn_cnic' => ['nullable', 'string', 'max:255'],
+            'strn' => ['nullable', 'string', 'max:255'],
+            'registration_type' => ['required', 'string', 'max:255'],
+            'province' => ['required', 'string', 'max:255'],
+            'address' => ['required', 'string'],
             'status' => ['required', 'in:active,inactive'],
         ]);
     }
